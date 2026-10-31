@@ -1,0 +1,6 @@
+admission_no,name,class,roll_no,parent_email,parent_phone
+2026001,Aarav Kumar,6-A,1,aarav.parent@example.com,9876500001
+2026002,Aditi Sharma,6-A,2,aditi.parent@example.com,9876500002
+2026003,Akash Raj,6-A,3,,9876500003
+2026004,Bhavana S,6-B,1,bhavana.parent@example.com,9876500004
+2026005,Deepak Murugan,6-B,2,,9876500005
