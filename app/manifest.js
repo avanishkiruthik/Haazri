@@ -1,8 +1,8 @@
-// Lets teachers and parents "Add to home screen" and open ullen like an app.
+// Lets teachers and parents "Add to home screen" and open Ullen like an app.
 export default function manifest() {
   return {
-    name: 'ullen',
-    short_name: 'ullen',
+    name: 'Ullen',
+    short_name: 'Ullen',
     description: 'Simple school attendance',
     start_url: '/',
     display: 'standalone',

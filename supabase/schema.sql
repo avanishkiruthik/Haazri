@@ -1,5 +1,5 @@
 -- =====================================================================
--- ullen database schema for Supabase
+-- Ullen database schema for Supabase
 -- Run this whole file once: Supabase dashboard -> SQL Editor -> New query
 -- -> paste -> Run. It is safe to read top to bottom.
 --

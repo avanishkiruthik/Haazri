@@ -90,7 +90,7 @@ export default function Shell({ roles, children }) {
         <header className="top">
           <Link href={HOME[profile.role]} className="brand">
             <span className="mark"><Tick /></span>
-            ullen
+            Ullen
           </Link>
           <div className="who">
             <span>{profile.schools?.name}</span>
