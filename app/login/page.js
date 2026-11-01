@@ -7,8 +7,7 @@ import { supabase, configured } from '@/lib/supabase';
 export default function Login() {
   const router = useRouter();
   const [mode, setMode] = useState('signin'); // signin | signup
-  const [kind, setKind] = useState('member'); // member (teacher/parent) | school (principal)
-  const [form, setForm] = useState({ name: '', school: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
 
@@ -25,12 +24,10 @@ export default function Login() {
       if (error) setMsg({ type: 'error', text: error.message });
       else router.replace('/');
     } else {
-      const data = { full_name: form.name.trim() };
-      if (kind === 'school') data.school_name = form.school.trim();
       const { data: res, error } = await supabase.auth.signUp({
         email,
         password: form.password,
-        options: { data },
+        options: { data: { full_name: form.name.trim() } },
       });
       if (error) setMsg({ type: 'error', text: error.message });
       else if (res.session) router.replace('/');
@@ -71,33 +68,14 @@ export default function Login() {
         <form className="stack" onSubmit={submit}>
           {mode === 'signup' && (
             <>
-              <label className="radio">
-                <input type="radio" name="kind" checked={kind === 'member'} onChange={() => setKind('member')} />
-                <span>
-                  <b>I'm a teacher or parent</b>
-                  <br />
-                  <span className="sub">Use the email address your school has on file for you.</span>
-                </span>
-              </label>
-              <label className="radio">
-                <input type="radio" name="kind" checked={kind === 'school'} onChange={() => setKind('school')} />
-                <span>
-                  <b>I'm a principal setting up a school</b>
-                  <br />
-                  <span className="sub">Creates your school and makes you its admin.</span>
-                </span>
-              </label>
-
+              <p className="sub">
+                For teachers and parents. Use the email address your school has on file for you. If it does not
+                match, ask your school to add it. Principals receive their login from Haazri and should sign in.
+              </p>
               <div className="field">
                 <label className="lbl" htmlFor="name">Your name</label>
                 <input id="name" value={form.name} onChange={set('name')} autoComplete="name" required />
               </div>
-              {kind === 'school' && (
-                <div className="field">
-                  <label className="lbl" htmlFor="school">School name</label>
-                  <input id="school" value={form.school} onChange={set('school')} required />
-                </div>
-              )}
             </>
           )}
 
