@@ -1,4 +1,4 @@
-# Haazri
+# ullen
 
 School attendance for Indian schools. Teachers mark a class in a few taps, parents see absences, and the principal sees a school-wide report.
 
@@ -8,7 +8,7 @@ Stack: Next.js (web app, installable on a phone), Supabase (login, Postgres data
 
 | Role | Signs up how | Can do |
 |---|---|---|
-| Principal (admin) | Creates the school on the sign-up page | Set up classes, add teachers, import students from CSV, view reports |
+| Principal (admin) | You (the owner) create the school and give them a login, see "Adding a school" below | Set up classes, add teachers, import students from CSV, view reports |
 | Teacher | Principal adds their email under Setup, then the teacher signs up with that email | Mark and submit attendance for their own classes (today and the past 6 days) |
 | Parent | Signs up with the parent email that is on their child's student record | See only their own child's attendance |
 
@@ -27,6 +27,19 @@ Every table row belongs to one school, and the database itself (row-level securi
    ```
    Open http://localhost:3000, choose the principal sign-up, and create your school.
 6. **Add data.** In Setup, add classes and a teacher, then import `public/students-sample.csv` (or your own file in the same format).
+
+## Adding a school (you do this for each customer)
+
+Nobody can create a school by signing up. Only you can, as the owner of the Supabase project.
+
+1. Supabase, SQL Editor, New query. Run (with your own values):
+   ```
+   select public.create_school('Sunrise Matriculation School', 'principal@sunrise.in', 'Mrs. Priya');
+   ```
+2. Supabase, Authentication, Users, Add user, Create new user. Enter the same email and a strong password, and tick **Auto Confirm User**.
+3. Give the principal the website address, the email and the password. They sign in and land on their own school.
+
+If you already ran an older version of `schema.sql`, run `supabase/migrations/001_close_school_signup.sql` once in the SQL Editor to close school sign-up.
 
 ## Deploy for free
 

@@ -1,8 +1,8 @@
-// Lets teachers and parents "Add to home screen" and open Haazri like an app.
+// Lets teachers and parents "Add to home screen" and open ullen like an app.
 export default function manifest() {
   return {
-    name: 'Haazri',
-    short_name: 'Haazri',
+    name: 'ullen',
+    short_name: 'ullen',
     description: 'Simple school attendance',
     start_url: '/',
     display: 'standalone',

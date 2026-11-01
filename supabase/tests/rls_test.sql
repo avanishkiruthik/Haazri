@@ -27,11 +27,26 @@ grant execute on all functions in schema test to authenticated, anon;
 \set stranger '''55555555-5555-5555-5555-555555555555'''
 \set admin2  '''66666666-6666-6666-6666-666666666666'''
 
--- 1. a principal signs up and a school is created -------------------------
+-- 1. the owner creates a school, then the principal signs in -----------------
+select public.create_school('Alpha School', 'asha@alpha.test', 'Asha');
+select test.assert((select count(*) from schools) = 1, 'owner creates one school');
 insert into auth.users (id, email, raw_user_meta_data)
-values (:admin1, 'asha@alpha.test', '{"school_name":"Alpha School","full_name":"Asha"}');
-select test.assert((select role from profiles where id = :admin1) = 'admin', 'principal signup creates an admin profile');
-select test.assert((select count(*) from schools) = 1, 'principal signup creates one school');
+values (:admin1, 'asha@alpha.test', '{"full_name":"Asha"}');
+select test.assert((select role from profiles where id = :admin1) = 'admin', 'principal gets an admin profile at first sign-in');
+
+-- signing up cannot create a school, even if the request asks for one
+insert into auth.users (id, email, raw_user_meta_data)
+values ('88888888-8888-8888-8888-888888888888', 'mallory@evil.test', '{"school_name":"Evil School","full_name":"Mallory"}');
+select test.assert((select count(*) from schools) = 1, 'sign-up cannot create a school');
+select test.assert((select count(*) from profiles where id = '88888888-8888-8888-8888-888888888888') = 0, 'sign-up asking for a school gets no profile');
+select test.assert(test.throws($q$select public.create_school('Dup', 'asha@alpha.test')$q$), 'an email already in use cannot get a second school');
+set role authenticated;
+select test.as_user(:admin1, 'asha@alpha.test');
+select test.assert(test.throws($q$select public.create_school('Mine', 'x@x.test')$q$), 'a signed-in principal cannot create schools');
+reset role;
+set role anon;
+select test.assert(test.throws($q$select public.create_school('Mine', 'x@x.test')$q$), 'a visitor cannot create schools');
+reset role;
 
 -- 2. the principal sets up classes, staff, students -----------------------
 set role authenticated;
@@ -60,16 +75,18 @@ select test.assert(test.throws($q$insert into staff (school_id, email, role) val
 reset role;
 
 -- 3. everyone else signs up ----------------------------------------------
+select public.create_school('Beta School', 'bea@beta.test', 'Bea');
 insert into auth.users (id, email, raw_user_meta_data) values
   (:teach1,  't1@alpha.test', '{"full_name":"Teacher One"}'),
   (:teach2,  't2@alpha.test', '{}'),
   (:parent1, 'p1@alpha.test', '{"full_name":"Parent One"}'),
   (:stranger, 'z@alpha.test', '{}'),
-  (:admin2,  'bea@beta.test', '{"school_name":"Beta School"}');
+  (:admin2,  'bea@beta.test', '{}');
 select test.assert((select role from profiles where id = :teach1) = 'teacher', 'invited teacher gets a teacher profile');
 select test.assert((select role from profiles where id = :parent1) = 'parent', 'parent email on a student gets a parent profile');
 select test.assert((select school_id from profiles where id = :teach1) = (select school_id from profiles where id = :admin1), 'teacher is linked to the right school');
-select test.assert((select count(*) from schools) = 2, 'second school created for second principal');
+select test.assert((select count(*) from schools) = 2, 'second school created by the owner');
+select test.assert((select role from profiles where id = :admin2) = 'admin', 'second principal gets an admin profile');
 -- 'z@alpha.test' was added to staff before signing up, so also linked
 select test.assert((select role from profiles where id = :stranger) = 'teacher', 'teacher added before signup is linked at signup');
 

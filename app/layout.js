@@ -1,9 +1,9 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Haazri',
+  title: 'ullen',
   description: 'Simple school attendance for teachers, parents and principals',
-  appleWebApp: { capable: true, title: 'Haazri' },
+  appleWebApp: { capable: true, title: 'ullen' },
 };
 
 export const viewport = {

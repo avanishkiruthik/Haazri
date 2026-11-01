@@ -53,7 +53,7 @@ export default function Login() {
   return (
     <div className="wrap narrow">
       <div className="panel authcard">
-        <div className="brand">Haazri</div>
+        <div className="brand">ullen</div>
         <p className="sub">School attendance for teachers, parents and principals.</p>
 
         <div className="seg" role="group" aria-label="Sign in or create account">
@@ -70,7 +70,7 @@ export default function Login() {
             <>
               <p className="sub">
                 For teachers and parents. Use the email address your school has on file for you. If it does not
-                match, ask your school to add it. Principals receive their login from Haazri and should sign in.
+                match, ask your school to add it. Principals receive their login from ullen and should sign in.
               </p>
               <div className="field">
                 <label className="lbl" htmlFor="name">Your name</label>

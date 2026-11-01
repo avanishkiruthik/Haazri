@@ -1,5 +1,5 @@
 -- =====================================================================
--- Haazri database schema for Supabase
+-- ullen database schema for Supabase
 -- Run this whole file once: Supabase dashboard -> SQL Editor -> New query
 -- -> paste -> Run. It is safe to read top to bottom.
 --
@@ -377,28 +377,52 @@ begin
   return 'none';
 end $$;
 
--- Runs when someone signs up.
---   * If they signed up as a principal (school_name given), create the school.
---   * Otherwise link them as teacher/admin (staff list) or parent (student record).
+-- Runs when someone signs up. Schools cannot be created by signing up: the
+-- person must already be on a school's staff list (teacher or principal) or be
+-- the parent email on a student record. Anything else gets no profile and
+-- therefore sees no data.
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
-  v_school uuid;
   v_name text;
-  v_school_name text;
 begin
   v_name := coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''),
                      split_part(coalesce(new.email, ''), '@', 1));
-  v_school_name := nullif(trim(coalesce(new.raw_user_meta_data ->> 'school_name', '')), '');
-
-  if v_school_name is not null then
-    insert into public.schools (name) values (v_school_name) returning id into v_school;
-    insert into public.profiles (id, school_id, role, full_name, email)
-    values (new.id, v_school, 'admin', v_name, lower(new.email));
-  else
-    perform public.link_profile(new.id, lower(new.email), v_name);
-  end if;
+  perform public.link_profile(new.id, lower(new.email), v_name);
   return new;
+end $$;
+
+-- Only the owner of the project creates schools, from the Supabase SQL Editor:
+--   select public.create_school('School name', 'principal@school.in', 'Principal name');
+-- Then add that email under Authentication -> Users -> Add user. When the
+-- principal signs in, the account is linked to the school as its admin.
+create function public.create_school(p_school text, p_admin_email text, p_admin_name text default '')
+returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid;
+  v_email text := lower(trim(p_admin_email));
+  v_user auth.users%rowtype;
+begin
+  if coalesce(trim(p_school), '') = '' or v_email = '' then
+    raise exception 'School name and principal email are required';
+  end if;
+  if exists (select 1 from public.profiles where email = v_email)
+     or exists (select 1 from public.staff where email = v_email) then
+    raise exception 'The email % is already used by another school or person', v_email;
+  end if;
+
+  insert into public.schools (name) values (trim(p_school)) returning id into v_school;
+  insert into public.staff (school_id, email, full_name, role)
+  values (v_school, v_email, coalesce(trim(p_admin_name), ''), 'admin');
+
+  -- if the login already exists, link it straight away
+  select * into v_user from auth.users where lower(email) = v_email limit 1;
+  if found then
+    perform public.link_profile(v_user.id, v_email,
+      coalesce(nullif(trim(p_admin_name), ''), split_part(v_email, '@', 1)));
+  end if;
+  return v_school;
 end $$;
 
 create trigger on_auth_user_created
@@ -424,6 +448,7 @@ end $$;
 -- Only the signed-in app may call claim_profile; nobody can call the internals.
 revoke all on function public.link_profile(uuid, text, text) from public, anon, authenticated;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.create_school(text, text, text) from public, anon, authenticated;
 revoke all on function public.claim_profile() from public, anon;
 grant execute on function public.claim_profile() to authenticated;
 revoke all on function public.day_summary(date) from public, anon;
